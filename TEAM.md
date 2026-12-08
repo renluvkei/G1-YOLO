@@ -63,7 +63,8 @@ Update this as the project goes, it should match your commit and pull request hi
 - [x] First commit made on main (README with the disclaimer line)
 - [x] Branch protection set on main
 - [x] Task board set up
-- [ ] First pull request opened
+- [x] First pull request opened
+
 
 
 
