@@ -2,7 +2,7 @@
 
 **Educational project, not financial advice.**
 
-**Status: DRAFT.** The numbers below are proposed. After the team approves them, date this card and freeze it before running the official test. Any later change must be recorded as a new, dated version, and the test must be rerun from the start.
+**Status: FROZEN — team-approved 2026-12-09.** These settings are fixed before the official test. Any later change must be recorded as a new, dated version, and the test must be rerun from the start.
 
 **Course source:** Lim, M. A. (2016). *The Handbook of Technical Analysis*. Wiley. Page numbers below refer to that book, as taught in FIN1209 Chapters 2 and 4 to 8.
 
