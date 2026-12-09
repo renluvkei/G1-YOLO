@@ -1,0 +1,78 @@
+ticker,company_name,sector,sub_industry
+AFL,Aflac,Financials,Life & Health Insurance
+ALL,Allstate,Financials,Property & Casualty Insurance
+AXP,American Express,Financials,Consumer Finance
+AIG,American International Group,Financials,Multi-line Insurance
+AMP,Ameriprise Financial,Financials,Asset Management & Custody Banks
+AON,Aon plc,Financials,Insurance Brokers
+APO,Apollo Global Management,Financials,Asset Management & Custody Banks
+ACGL,Arch Capital Group,Financials,Property & Casualty Insurance
+ARES,Ares Management,Financials,Asset Management & Custody Banks
+AJG,Arthur J. Gallagher & Co.,Financials,Insurance Brokers
+AIZ,Assurant,Financials,Multi-line Insurance
+BAC,Bank of America,Financials,Diversified Banks
+BRK.B,Berkshire Hathaway,Financials,Multi-Sector Holdings
+BLK,BlackRock,Financials,Asset Management & Custody Banks
+BX,Blackstone Inc.,Financials,Asset Management & Custody Banks
+XYZ,"Block, Inc.",Financials,Transaction & Payment Processing Services
+BNY,BNY Mellon,Financials,Asset Management & Custody Banks
+BRO,Brown & Brown,Financials,Insurance Brokers
+COF,Capital One,Financials,Consumer Finance
+CBOE,Cboe Global Markets,Financials,Financial Exchanges & Data
+SCHW,Charles Schwab Corporation,Financials,Investment Banking & Brokerage
+CB,Chubb Limited,Financials,Property & Casualty Insurance
+CINF,Cincinnati Financial,Financials,Property & Casualty Insurance
+C,Citigroup,Financials,Diversified Banks
+CFG,Citizens Financial Group,Financials,Regional Banks
+CME,CME Group,Financials,Financial Exchanges & Data
+COIN,Coinbase,Financials,Financial Exchanges & Data
+CPAY,Corpay,Financials,Transaction & Payment Processing Services
+ERIE,Erie Indemnity,Financials,Insurance Brokers
+EG,Everest Group,Financials,Reinsurance
+FDS,FactSet,Financials,Financial Exchanges & Data
+FIS,Fidelity National Information Services,Financials,Transaction & Payment Processing Services
+FITB,Fifth Third Bancorp,Financials,Regional Banks
+FISV,Fiserv,Financials,Transaction & Payment Processing Services
+BEN,Franklin Resources,Financials,Asset Management & Custody Banks
+GPN,Global Payments,Financials,Transaction & Payment Processing Services
+GL,Globe Life,Financials,Life & Health Insurance
+GS,Goldman Sachs,Financials,Investment Banking & Brokerage
+HIG,Hartford (The),Financials,Property & Casualty Insurance
+HBAN,Huntington Bancshares,Financials,Regional Banks
+IBKR,Interactive Brokers,Financials,Investment Banking & Brokerage
+ICE,Intercontinental Exchange,Financials,Financial Exchanges & Data
+IVZ,Invesco,Financials,Asset Management & Custody Banks
+JKHY,Jack Henry & Associates,Financials,Transaction & Payment Processing Services
+JPM,JPMorgan Chase,Financials,Diversified Banks
+KEY,KeyCorp,Financials,Regional Banks
+KKR,KKR & Co.,Financials,Asset Management & Custody Banks
+L,Loews Corporation,Financials,Multi-line Insurance
+MTB,M&T Bank,Financials,Regional Banks
+MRSH,Marsh McLennan,Financials,Insurance Brokers
+MA,Mastercard,Financials,Transaction & Payment Processing Services
+MET,MetLife,Financials,Life & Health Insurance
+MCO,Moody's Corporation,Financials,Financial Exchanges & Data
+MS,Morgan Stanley,Financials,Investment Banking & Brokerage
+MSCI,MSCI,Financials,Financial Exchanges & Data
+NDAQ,"Nasdaq, Inc.",Financials,Financial Exchanges & Data
+NTRS,Northern Trust,Financials,Asset Management & Custody Banks
+PYPL,PayPal,Financials,Transaction & Payment Processing Services
+PNC,PNC Financial Services,Financials,Diversified Banks
+PFG,Principal Financial Group,Financials,Life & Health Insurance
+PGR,Progressive Corporation,Financials,Property & Casualty Insurance
+PRU,Prudential Financial,Financials,Life & Health Insurance
+RJF,Raymond James Financial,Financials,Investment Banking & Brokerage
+RF,Regions Financial Corporation,Financials,Regional Banks
+HOOD,Robinhood Markets,Financials,Investment Banking & Brokerage
+RKT,Rocket Companies,Financials,Commercial & Residential Mortgage Finance
+SPGI,S&P Global,Financials,Financial Exchanges & Data
+STT,State Street Corporation,Financials,Asset Management & Custody Banks
+SYF,Synchrony Financial,Financials,Consumer Finance
+TROW,T. Rowe Price,Financials,Asset Management & Custody Banks
+TRV,Travelers Companies (The),Financials,Property & Casualty Insurance
+TFC,Truist Financial,Financials,Diversified Banks
+USB,U.S. Bancorp,Financials,Diversified Banks
+V,Visa Inc.,Financials,Transaction & Payment Processing Services
+WRB,W. R. Berkley Corporation,Financials,Property & Casualty Insurance
+WFC,Wells Fargo,Financials,Diversified Banks
+WTW,Willis Towers Watson,Financials,Insurance Brokers
