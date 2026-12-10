@@ -149,14 +149,23 @@ def test_empty_missing_and_zero_volume_inputs_are_safe():
     assert {"reasons", "scored_call", "volume_ratio"}.issubset(output.columns)
 
 
-def test_lowercase_columns_close_fallback_and_unsorted_dates_are_supported():
+def test_lowercase_adjusted_close_and_unsorted_dates_are_supported():
     frame = make_history()
-    frame = frame.rename(columns={"Adj Close": "Close", "Volume": "volume"})
+    frame = frame.rename(columns={"Adj Close": "adj_close", "Volume": "volume"})
     frame = frame.iloc[::-1]
     result = rate_ticker(frame)
     assert result.index.is_monotonic_increasing
     assert result.iloc[-1]["eligible"]
     assert result.iloc[-1]["rating"] == "No signal"
+
+
+def test_raw_close_without_adjusted_close_is_ineligible():
+    frame = make_history().rename(columns={"Adj Close": "Close"})
+    row = rate_ticker(frame).iloc[-1]
+    assert not row["eligible"]
+    assert row["rating"] == "No signal"
+    assert not row["rule1_resistance_break"]
+    assert not row["rule2_trend_up"]
 
 
 def test_zero_volume_average_never_confirms_volume():

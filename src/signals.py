@@ -45,8 +45,8 @@ def _date_index(frame: pd.DataFrame) -> pd.DatetimeIndex:
 def rate_ticker(data: pd.DataFrame) -> pd.DataFrame:
     """Return each session with strategy metrics, rating, and human-readable reasons.
 
-    Accepts one ticker's daily data, using ``Adj Close``/``adj_close`` when
-    available and otherwise ``Close``/``close`` as the already-adjusted series.
+    Accepts one ticker's daily data, using an adjusted-close column. Raw
+    ``Close``/``close`` values are not a substitute for adjusted prices.
     The date is taken from a Date/date column or the DataFrame index.
     """
     frame = data.copy() if isinstance(data, pd.DataFrame) else pd.DataFrame()
@@ -61,7 +61,7 @@ def rate_ticker(data: pd.DataFrame) -> pd.DataFrame:
     if frame.empty:
         return frame
 
-    close = _column(frame, ("Adj Close", "adj_close", "Adj_Close", "Close", "close"))
+    close = _column(frame, ("Adj Close", "adj_close", "Adj_Close"))
     volume = _column(frame, ("Volume", "volume"))
     valid_close = close.where(np.isfinite(close) & (close > 0))
     valid_volume = volume.where(np.isfinite(volume) & (volume >= 0))
