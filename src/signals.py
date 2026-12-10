@@ -42,6 +42,49 @@ def _date_index(frame: pd.DataFrame) -> pd.DatetimeIndex:
     return pd.DatetimeIndex(dates).tz_convert(None)
 
 
+def _validate_unique_sessions(frame: pd.DataFrame) -> None:
+    """Reject duplicate ticker/session rows before rolling indicators are computed."""
+    dates = _date_index(frame)
+    valid_dates = ~dates.isna()
+    ticker_column = next(
+        (name for name in ("Ticker", "ticker") if name in frame.columns), None
+    )
+
+    keys = pd.DataFrame({"date": dates[valid_dates].to_numpy()})
+    key_columns = ["date"]
+    if ticker_column is not None:
+        keys["ticker"] = (
+            frame[ticker_column]
+            .astype("string")
+            .str.strip()
+            .str.upper()
+            .to_numpy()[valid_dates]
+        )
+        key_columns = ["ticker", "date"]
+
+    duplicate_mask = keys.duplicated(subset=key_columns, keep=False)
+    if not duplicate_mask.any():
+        return
+
+    duplicates = keys.loc[duplicate_mask].drop_duplicates(subset=key_columns).head(5)
+    if ticker_column is None:
+        examples = [
+            pd.Timestamp(row.date).strftime("%Y-%m-%d")
+            for row in duplicates.itertuples(index=False)
+        ]
+    else:
+        examples = [
+            f"{row.ticker} on {pd.Timestamp(row.date).strftime('%Y-%m-%d')}"
+            for row in duplicates.itertuples(index=False)
+        ]
+
+    raise ValueError(
+        "Duplicate trading-session rows found: "
+        + ", ".join(examples)
+        + ". Each ticker must have at most one row per trading date."
+    )
+
+
 def rate_ticker(data: pd.DataFrame) -> pd.DataFrame:
     """Return each session with strategy metrics, rating, and human-readable reasons.
 
@@ -56,6 +99,7 @@ def rate_ticker(data: pd.DataFrame) -> pd.DataFrame:
     if frame.empty:
         return frame
 
+    _validate_unique_sessions(frame)
     frame.index = _date_index(frame)
     frame = frame.loc[~frame.index.isna()].sort_index(kind="stable").copy()
     if frame.empty:
