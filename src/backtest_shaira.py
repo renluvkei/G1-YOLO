@@ -58,6 +58,50 @@ def walk_forward_ratings(prices, rate_signals_fn, start_date=None, end_date=None
     ).reset_index(drop=True)
 
 
+def fast_walk_forward_ratings(prices, rate_signals_fn, start_date=None, end_date=None):
+    """Optimize walk-forward ratings by calculating each ticker's history once.
+
+    The signal function still receives historical data only, and only
+    ratings inside the requested date window are returned.
+    """
+    frame = _prepare_prices(prices)
+
+    start = pd.Timestamp(start_date).normalize() if start_date is not None else None
+    end = pd.Timestamp(end_date).normalize() if end_date is not None else None
+
+    results = []
+
+    for ticker, ticker_data in frame.groupby("Ticker", sort=True):
+        ticker_data = ticker_data.sort_values("Date", kind="stable")
+
+        # Calculate ratings once using this ticker's chronological history.
+        rated = rate_signals_fn(ticker_data.copy())
+
+        if rated is None or rated.empty:
+            continue
+
+        rated = rated.copy()
+        rated["Date"] = pd.to_datetime(rated["Date"]).dt.normalize()
+
+        # Keep only dates in the official testing window.
+        if start is not None:
+            rated = rated.loc[rated["Date"] >= start]
+        if end is not None:
+            rated = rated.loc[rated["Date"] <= end]
+
+        if rated.empty:
+            continue
+
+        rated["Ticker"] = ticker
+        results.append(rated)
+
+    if not results:
+        return pd.DataFrame(columns=["Date", "Ticker", "rating", "scored_call"])
+
+    return pd.concat(results, ignore_index=True).sort_values(
+        ["Date", "Ticker"], kind="stable"
+    ).reset_index(drop=True)
+
 def simulate_breakout_trades(prices, ratings):
     """Enter next session's adjusted open; exit fifth session's adjusted close."""
     frame = _prepare_prices(prices)
@@ -90,8 +134,6 @@ def simulate_breakout_trades(prices, ratings):
             "net_return_020": float("nan"),
         }
 
-        # The first future session is entry (T+1).
-        # The fifth session including entry is future.iloc[4].
         if len(future) >= 1:
             trade["entry_date"] = future.iloc[0]["Date"]
             trade["entry_price"] = future.iloc[0]["Adj_Open"]
