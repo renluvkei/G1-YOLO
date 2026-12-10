@@ -15,6 +15,7 @@ def _downloader_rows(ticker, adjusted_closes):
         {
             "Date": dates.strftime("%Y-%m-%d"),
             "Ticker": ticker,
+            # Raw Close is offset to ensure ratings use Adj_Close.
             "Close": adjusted_closes + 1000.0,
             "Adj_Open": adjusted_closes - 1.4,
             "Adj_Close": adjusted_closes,
