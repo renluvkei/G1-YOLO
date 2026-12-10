@@ -22,7 +22,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          if [ -f toolbox/requirements.txt ]; then pip install -r toolbox/requirements.txt; fi
+          python -m pip install -r requirements-dev.txt
 
       - name: Lint
         run: |
@@ -30,8 +30,7 @@ jobs:
           if [ -d toolbox ]; then ruff check toolbox; else echo "No toolbox, skipping lint."; fi
 
       - name: Run tests
-        run: |
-          if [ -d toolbox/tests ]; then pytest toolbox/tests; else echo "No tests found, skipping."; fi
+        run: python -m pytest tests/ -q
 
       - name: Setup check
         run: |
