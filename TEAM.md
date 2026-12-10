@@ -7,7 +7,7 @@ This file is the single source of truth for your onboarding answers and current 
 - Team name: Group 1
 - Repository link: https://github.com/renluvkei/G1-YOLO
 - Project name: G1-YOLO
-- Project board: https://github.com/users/renluvkei/projects/2 (public; issue cards not added yet)
+- Project board: https://github.com/users/renluvkei/projects/2 (public; linked to this repo; issues #13-#17 added)
 
 ## Members and roles
 
