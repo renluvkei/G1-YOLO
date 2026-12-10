@@ -16,7 +16,7 @@ This file is the single source of truth for your onboarding answers and current 
 | Kien (`kiensabio11`) | Frontend | |
 | Carlin (`annecarlin`) | Frontend | |
 | Michaela (`michaeladelacruz0803-lab`) | Backend | |
-| Stephen | Backend | |
+| Stephen (`soriastephen17-sys`) | Video/presentation (editing) | |
 | Kellie (`kelliejuinioo-source`) | Data pipeline | |
 | Jaleisha (`jaleishagayya-bot`) | Data pipeline | |
 | Shaira (`shairadatucan`) | Backtesting/analytics | |
@@ -25,7 +25,7 @@ This file is the single source of truth for your onboarding answers and current 
 | Nur (`nurahmad0528-ship-it`) | Video/presentation (recording) | |
 | Al (`acgalario80-byte`) | Video/presentation (editing) | |
 | Keren (`renluvkei`) | PR reviewer/QA | |
-| Gracie (`artozagracie-bot`) | PR reviewer/QA | |
+| Gracie (`artozagracie-bot`) | Backend | |
 
 Update this as the project goes, it should match your commit and pull request history by submission time.
 ## Idea
