@@ -27,3 +27,16 @@ Start the interface:
 ```powershell
 python -m streamlit run src/app.py
 ```
+
+## Chart and rule-details dashboard
+
+The static dashboard provides a ticker selector, adjusted-close chart, resistance, 50-day average, volume comparison, rating, rule results, and reasons. It uses the frozen `data/prices.csv` and the existing strategy rating logic; it does not download or change prices.
+
+From the repository root, generate its ignored JSON file and serve the page:
+
+```sh
+python -m src.build_dashboard_data
+python -m http.server 8000
+```
+
+Open <http://localhost:8000/dashboard.html>. The chart and rule details use the same frozen data snapshot as the official results. Confirm the snapshot with `sha256sum -c data/SHA256SUMS.txt`.

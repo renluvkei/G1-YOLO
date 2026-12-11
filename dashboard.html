@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fa">
+  <title>G1-YOLO · Signal review</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #19232d;
+      --muted: #72808c;
+      --line: #e6ebef;
+      --surface: #fff;
+      --canvas: #f5f7fa;
+      --green: #16846a;
+      --green-soft: #e7f5ef;
+      --red: #bf554d;
+      --amber: #a36b18;
+      --amber-soft: #fff5df;
+      --blue: #4d78b6;
+      --shadow: 0 1px 2px rgb(24 39 52 / 4%), 0 8px 24px rgb(24 39 52 / 3%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); }
+    button { font: inherit; }
+    .app { max-width: 1180px; margin: 0 auto; padding: 30px 32px 56px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 30px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 11px; background: #203b39; color: #d9f5e8; font-size: 14px; font-weight: 750; letter-spacing: -.04em; }
+    .brand-name { font-size: 14px; font-weight: 700; letter-spacing: -.02em; }
+    .brand-sub { margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .top-actions { display: flex; align-items: center; gap: 12px; }
+    .data-pill { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid #d7eae2; border-radius: 999px; background: #f4faf7; color: #35725e; font-size: 11px; font-weight: 650; }
+    .data-pill::before { width: 6px; height: 6px; border-radius: 50%; background: #45a17e; content: ""; }
+    .avatar { display: grid; width: 32px; height: 32px; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: #fff; color: #67737d; font-size: 11px; font-weight: 700; }
+    .eyebrow { margin: 0 0 9px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+    .heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 23px; }
+    h1 { margin: 0; font-size: clamp(25px, 3vw, 33px); font-weight: 670; letter-spacing: -.045em; line-height: 1.1; }
+    .intro { max-width: 540px; margin: 9px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .ticker-card { min-width: 165px; padding: 12px 15px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); text-align: right; }
+    .ticker-label { color: var(--muted); font-size: 10px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; }
+    .ticker-value { margin-top: 4px; font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
+    .ticker-select { max-width: 210px; margin-top: 2px; padding: 1px 20px 1px 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 17px; font-weight: 700; text-align: right; }
+    .ticker-select:focus-visible { outline: 2px solid #82a9d8; outline-offset: 3px; border-radius: 3px; }
+    .ticker-date { margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .callout { display: flex; align-items: flex-start; gap: 11px; margin: 0 0 18px; padding: 12px 14px; border: 1px solid #eedda9; border-radius: 11px; background: #fffaf0; color: #77591c; font-size: 12px; line-height: 1.5; }
+    .callout strong { color: #684b11; }
+    .callout-icon { display: grid; flex: 0 0 19px; width: 19px; height: 19px; place-items: center; border-radius: 50%; background: #f3e8c6; font-size: 11px; font-weight: 800; }
+    .card { border: 1px solid var(--line); border-radius: 15px; background: var(--surface); box-shadow: var(--shadow); }
+    .chart-card { padding: 20px 22px 13px; }
+    .card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+    .card-title { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: -.015em; }
+    .card-caption { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+    .range-chip { flex-shrink: 0; padding: 6px 9px; border: 1px solid var(--line); border-radius: 7px; color: #53616d; font-size: 10px; font-weight: 650; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 17px 0 4px; color: #62707b; font-size: 10px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-line { width: 15px; height: 0; border-top: 2px solid #293944; }
+    .legend-line.resistance { border-color: #d19a37; border-top-style: dashed; }
+    .legend-line.average { border-color: var(--blue); }
+    .legend-line.volume-average { border-color: #a4aeb2; border-top-style: dashed; }
+    .legend-square { width: 8px; height: 8px; border-radius: 2px; background: #6eaa94; }
+    .chart-wrap { position: relative; min-height: 320px; }
+    #price-chart { display: block; width: 100%; height: auto; overflow: visible; }
+    .chart-status { display: none; min-height: 300px; align-items: center; justify-content: center; padding: 30px; }
+    .chart-status.visible { display: flex; }
+    .chart-status-card { max-width: 390px; padding: 23px; border: 1px solid var(--line); border-radius: 12px; background: #fbfcfd; text-align: center; }
+    .status-icon { display: grid; width: 35px; height: 35px; place-items: center; margin: 0 auto 12px; border-radius: 50%; background: #edf2f5; color: #62717c; font-size: 16px; }
+    .status-icon.loading { animation: pulse 1.2s ease-in-out infinite; background: #edf3fb; color: var(--blue); }
+    .status-title { margin: 0; font-size: 13px; font-weight: 700; }
+    .status-copy { margin: 6px 0 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+    @keyframes pulse { 50% { opacity: .45; } }
+    .chart-foot { display: flex; justify-content: space-between; gap: 12px; padding-top: 7px; color: #88939b; font-size: 10px; }
+    .rules-section { margin-top: 22px; }
+    .section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin: 0 2px 12px; }
+    .section-heading h2 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -.025em; }
+    .section-heading p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+    .rules-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .rule-card { min-height: 167px; padding: 16px; }
+    .rule-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .rule-number { color: #8a969e; font-size: 10px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+    .result-badge { padding: 4px 7px; border-radius: 999px; font-size: 9px; font-weight: 750; letter-spacing: .045em; text-transform: uppercase; }
+    .result-badge.pass { background: var(--green-soft); color: var(--green); }
+    .result-badge.fail { background: #faecea; color: var(--red); }
+    .result-badge.pending { background: #edf2f5; color: #64717a; }
+    .rule-name { margin: 11px 0 6px; font-size: 13px; font-weight: 700; letter-spacing: -.015em; }
+    .rule-value { min-height: 32px; margin: 0; color: #475762; font-size: 11px; line-height: 1.5; }
+    .rule-explainer { margin: 11px 0 0; padding-top: 10px; border-top: 1px solid #eff2f4; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .summary { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 13px; padding: 14px 16px; border: 1px solid #d7eae2; border-radius: 11px; background: #f4faf7; }
+    .summary-label { color: #58766b; font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+    .summary-title { margin-top: 4px; color: #186e58; font-size: 13px; font-weight: 750; }
+    .summary-copy { margin-top: 4px; color: #657c73; font-size: 10px; line-height: 1.45; }
+    .summary-count { color: #21775f; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .footer { margin-top: 19px; color: #89939a; font-size: 10px; line-height: 1.6; }
+    .footer a { color: #667781; text-decoration: underline; text-underline-offset: 2px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+    @media (max-width: 720px) {
+      .app { padding: 20px 15px 38px; }
+      .topbar { margin-bottom: 25px; }
+      .heading { align-items: flex-start; flex-direction: column; gap: 15px; }
+      .ticker-card { width: 100%; text-align: left; }
+      .rules-grid { grid-template-columns: 1fr; }
+      .rule-card { min-height: auto; }
+      .chart-card { padding: 16px 13px 12px; }
+      .chart-wrap { min-height: 255px; }
+      .legend { gap: 10px; }
+      .summary { align-items: flex-start; flex-direction: column; gap: 8px; }
+      .chart-foot { font-size: 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand" aria-label="G1-YOLO">
+        <div class="brand-mark" aria-hidden="true">G1</div>
+        <div><div class="brand-name">G1-YOLO</div><div class="brand-sub">Signal review</div></div>
+      </div>
+      <div class="top-actions"><span class="data-pill" id="data-badge">Loading prices</span><div class="avatar" aria-label="G1-YOLO">G1</div></div>
+    </header>
+
+    <section class="heading" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">Daily signal · educational analysis</p>
+        <h1 id="page-title">Chart &amp; rule details</h1>
+        <p class="intro">See how adjusted price, trend, and trading volume line up with the frozen YOLO breakout rules for a selected ticker.</p>
+      </div>
+      <div class="ticker-card" aria-label="Selected ticker">
+        <div class="ticker-label">Ticker</div>
+        <label class="sr-only" for="ticker-select">Choose a ticker</label>
+        <select class="ticker-select" id="ticker-select" disabled><option>Loading…</option></select>
+        <div class="ticker-date" id="signal-date">—</div>
+      </div>
+    </section>
+
+    <div class="callout" role="note">
+      <span class="callout-icon" aria-hidden="true">i</span>
+      <div><strong>Educational use only.</strong> Prices and signals are historical data for review; they are not live quotes or investment recommendations.</div>
+    </div>
+
+    <section class="card chart-card" aria-labelledby="chart-title">
+      <div class="card-heading">
+        <div><h2 class="card-title" id="chart-title">Price, resistance &amp; volume</h2><p class="card-caption" id="chart-caption">Daily adjusted close · resistance uses the previous 20 sessions</p></div>
+        <span class="range-chip">Last 60 sessions</span>
+      </div>
+      <div class="legend" aria-label="Chart legend">
+        <span class="legend-item"><i class="legend-line" aria-hidden="true"></i>Adjusted close</span>
+        <span class="legend-item"><i class="legend-line resistance" aria-hidden="true"></i>Prior 20-session resistance</span>
+        <span class="legend-item"><i class="legend-line average" aria-hidden="true"></i>50-day SMA</span>
+        <span class="legend-item"><i class="legend-square" aria-hidden="true"></i>Daily volume</span>
+        <span class="legend-item"><i class="legend-line volume-average" aria-hidden="true"></i>Prior 20-session average volume</span>
+      </div>
+      <div class="chart-wrap">
+        <svg id="price-chart" role="img" aria-labelledby="svg-title svg-desc" viewBox="0 0 1000 405" preserveAspectRatio="none"></svg>
+        <div class="chart-status" id="chart-status" aria-live="polite"></div>
+      </div>
+      <div class="chart-foot"><span>Adjusted prices in USD</span><span>Volume in shares; comparison excludes current session</span></div>
+    </section>
+
+    <section class="rules-section" aria-labelledby="rules-title">
+      <div class="section-heading">
+        <div><h2 id="rules-title">Rule details</h2><p>Each result is evaluated against the strategy’s fixed definitions.</p></div>
+      </div>
+      <div class="rules-grid" id="rules-grid"></div>
+      <div class="summary" id="signal-summary" aria-live="polite"></div>
+    </section>
+
+    <footer class="footer">Educational project, not financial advice. Rule thresholds are the team’s frozen choices; see <a href="STRATEGY.md">the strategy card</a> for definitions and rationale.</footer>
+  </main>
+
+  <script>
+    (() => {
+      const svg = document.getElementById('price-chart');
+      const statusBox = document.getElementById('chart-status');
+      const rulesGrid = document.getElementById('rules-grid');
+      const summary = document.getElementById('signal-summary');
+      const tickerSelect = document.getElementById('ticker-select');
+      const dataBadge = document.getElementById('data-badge');
+      const NS = 'http://www.w3.org/2000/svg';
+      const DISPLAY_COUNT = 60;
+      let dashboardData = null;
+
+      function el(tag, attrs = {}, text = '') {
+        const node = document.createElementNS(NS, tag);
+        Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+        if (text) node.textContent = text;
+        return node;
+      }
+      function money(value) { return `$${Number(value).toFixed(2)}`; }
+      function compact(value) { return `${(Number(value) / 1_000_000).toFixed(2)}M`; }
+      function formattedDate(value) {
+        const date = value instanceof Date ? value : new Date(`${value}T12:00:00Z`);
+        return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(date);
+      }
+      function esc(value) {
+        return String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
+      }
+      function showState(state, detail = '') {
+        const loading = state === 'loading';
+        dataBadge.textContent = loading
+          ? 'Loading prices…'
+          : dashboardData
+            ? `${dashboardData.source} · some ticker data unavailable`
+            : 'Data unavailable';
+        tickerSelect.disabled = loading || !dashboardData;
+        svg.style.display = 'none';
+        statusBox.classList.add('visible');
+        const title = loading ? 'Loading price history…' : 'Price data unavailable';
+        const copy = loading
+          ? 'Fetching adjusted prices and volume. The chart and rule checks will appear when the data is ready.'
+          : (detail || 'There is no usable price history for this ticker. Run the backtest to generate dashboard data, then reload.');
+        statusBox.replaceChildren();
+        const card = document.createElement('div');
+        card.className = 'chart-status-card';
+        const icon = document.createElement('div');
+        icon.className = `status-icon ${loading ? 'loading' : ''}`;
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = loading ? '↻' : '—';
+        const heading = document.createElement('h3');
+        heading.className = 'status-title';
+        heading.textContent = title;
+        const paragraph = document.createElement('p');
+        paragraph.className = 'status-copy';
+        paragraph.textContent = copy;
+        card.append(icon, heading, paragraph);
+        statusBox.append(card);
+        rulesGrid.innerHTML = [1, 2, 3].map((n) => `<article class="card rule-card"><div class="rule-top"><span class="rule-number">Rule ${n}</span><span class="result-badge pending">${loading ? 'Pending' : 'Unavailable'}</span></div><h3 class="rule-name">${['Resistance break', 'Trend up', 'Volume confirms'][n - 1]}</h3><p class="rule-value">${loading ? 'Waiting for enough valid sessions to calculate this rule.' : 'No rule result: required adjusted price or volume data is missing.'}</p></article>`).join('');
+        summary.innerHTML = `<div><div class="summary-label">Signal outcome</div><div class="summary-title">${loading ? 'Waiting for data' : 'No signal result'}</div><div class="summary-copy">${loading ? 'A rating will be shown after all three rules can be evaluated.' : 'A rating is withheld until complete data is available.'}</div></div><span class="result-badge pending">${loading ? 'Pending' : 'Unavailable'}</span>`;
+      }
+
+      function renderChart(rows, metrics, ticker) {
+        const visible = rows.slice(-DISPLAY_COUNT);
+        if (visible.length < DISPLAY_COUNT) {
+          showState('missing', 'At least 60 valid sessions are needed to show this chart and calculate the frozen rules.');
+          return;
+        }
+        const width = 1000, left = 66, right = 24, top = 24, priceBottom = 255, volTop = 292, volBottom = 365;
+        const plotWidth = width - left - right;
+        const values = visible.flatMap(row => [row.close, row.resistance_20, row.sma_50]).filter(Number.isFinite);
+        const minPrice = Math.min(...values) - Math.max(...values) * 0.015;
+        const maxPrice = Math.max(...values) + Math.max(...values) * 0.015;
+        const maxVolume = Math.max(...visible.map(row => row.volume), ...visible.map(row => row.avg_volume_20).filter(Number.isFinite)) * 1.12;
+        const x = i => left + i * plotWidth / (visible.length - 1);
+        const y = price => priceBottom - (price - minPrice) / (maxPrice - minPrice) * (priceBottom - top);
+        const vy = volume => volBottom - volume / maxVolume * (volBottom - volTop);
+        svg.replaceChildren();
+        svg.append(el('title', { id: 'svg-title' }, `${ticker} adjusted closing price, prior 20-session resistance, 50-day average, and volume`));
+        svg.append(el('desc', { id: 'svg-desc' }, `Historical price and volume chart for ${ticker} through ${formattedDate(metrics.date)}. Resistance and the moving average are calculated from adjusted closing prices.`));
+
+        for (let tick = 0; tick <= 4; tick++) {
+          const value = minPrice + (maxPrice - minPrice) * tick / 4;
+          const yPos = y(value);
+          svg.append(el('line', { x1: left, x2: width - right, y1: yPos, y2: yPos, stroke: '#edf0f2', 'stroke-width': 1 }));
+          svg.append(el('text', { x: left - 9, y: yPos + 4, fill: '#8b969e', 'font-size': 10, 'text-anchor': 'end' }, `$${value.toFixed(0)}`));
+        }
+        svg.append(el('text', { x: left - 9, y: volTop + 5, fill: '#8b969e', 'font-size': 9, 'text-anchor': 'end' }, compact(maxVolume)));
+        svg.append(el('text', { x: left - 9, y: volBottom + 3, fill: '#8b969e', 'font-size': 9, 'text-anchor': 'end' }, '0'));
+
+        visible.forEach((row, i) => {
+          const barWidth = Math.max(2, plotWidth / visible.length * .58);
+          const barY = vy(row.volume);
+          svg.append(el('rect', {
+            x: x(i) - barWidth / 2, y: barY, width: barWidth, height: Math.max(1, volBottom - barY), rx: 1,
+            fill: i === visible.length - 1 ? '#4d9b7f' : '#dce9e4',
+          }));
+        });
+
+        const linePath = (key, stepped = false) => {
+          let path = '';
+          let previousY = null;
+          visible.forEach((row, i) => {
+            const value = row[key];
+            if (!Number.isFinite(value)) { previousY = null; return; }
+            const px = x(i), py = y(value);
+            if (previousY === null) path += `M ${px},${py}`;
+            else if (stepped) path += ` L ${px},${previousY} L ${px},${py}`;
+            else path += ` L ${px},${py}`;
+            previousY = py;
+          });
+          return path;
+        };
+        const volumePath = visible.map((row, i) => `${Number.isFinite(row.avg_volume_20) ? `${i ? 'L' : 'M'} ${x(i)},${vy(row.avg_volume_20)}` : ''}`).filter(Boolean).join(' ');
+        svg.append(el('path', { d: linePath('resistance_20', true), fill: 'none', stroke: '#d19a37', 'stroke-width': 1.7, 'stroke-dasharray': '6 5' }));
+        svg.append(el('path', { d: linePath('sma_50'), fill: 'none', stroke: '#4d78b6', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+        svg.append(el('polyline', { points: visible.map((row, i) => `${x(i)},${y(row.close)}`).join(' '), fill: 'none', stroke: '#293944', 'stroke-width': 2.15, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+        svg.append(el('path', { d: volumePath, fill: 'none', stroke: '#a4aeb2', 'stroke-width': 1.2, 'stroke-dasharray': '4 4' }));
+
+        const lastX = x(visible.length - 1), lastY = y(metrics.close);
+        svg.append(el('circle', { cx: lastX, cy: lastY, r: 4, fill: '#fff', stroke: '#16846a', 'stroke-width': 2.5 }));
+        svg.append(el('text', { x: lastX - 6, y: lastY - 11, fill: '#16846a', 'font-size': 10, 'font-weight': 700, 'text-anchor': 'end' }, money(metrics.close)));
+        svg.append(el('text', { x: width - right, y: y(metrics.resistance_20) - 6, fill: '#a87927', 'font-size': 9, 'text-anchor': 'end' }, `Resistance ${money(metrics.resistance_20)}`));
+        svg.append(el('text', { x: width - right, y: y(metrics.sma_50) + 14, fill: '#4d78b6', 'font-size': 9, 'text-anchor': 'end' }, `SMA 50 ${money(metrics.sma_50)}`));
+
+        [0, Math.round((visible.length - 1) / 2), visible.length - 1].forEach(i => {
+          svg.append(el('text', { x: x(i), y: 394, fill: '#8b969e', 'font-size': 10, 'text-anchor': i === 0 ? 'start' : i === visible.length - 1 ? 'end' : 'middle' }, formattedDate(visible[i].date)));
+        });
+        svg.style.display = 'block';
+        statusBox.classList.remove('visible');
+      }
+
+      function renderRules(metrics) {
+        const closeAboveResistance = metrics.close > metrics.resistance_20;
+        const resistanceDetail = metrics.rule1_resistance_break
+          ? 'This is the first close above resistance.'
+          : closeAboveResistance
+            ? 'The close is above resistance, but this is not the first crossing.'
+            : 'No close above resistance was recorded.';
+        const closeAboveSma = metrics.close > metrics.sma_50;
+        const smaRising = metrics.sma_50 > metrics.sma_50_lag_10;
+        const rules = [
+          {
+            number: 'Rule 1', name: 'Resistance break', pass: metrics.rule1_resistance_break,
+            value: `Close ${money(metrics.close)} ${closeAboveResistance ? 'is above' : 'is at or below'} prior 20-session high ${money(metrics.resistance_20)}. ${resistanceDetail}`,
+            explain: 'First close above the highest adjusted close in the previous 20 sessions; the signal day is excluded.',
+          },
+          {
+            number: 'Rule 2', name: 'Trend up', pass: metrics.rule2_trend_up,
+            value: `Close ${money(metrics.close)} is ${closeAboveSma ? 'above' : 'at or below'} SMA 50 (${money(metrics.sma_50)}); SMA 50 is ${smaRising ? 'rising' : 'not rising'} from t−10 (${money(metrics.sma_50_lag_10)}).`,
+            explain: `Passes when close is above SMA 50 and SMA 50 is rising; t−10 SMA: ${money(metrics.sma_50_lag_10)}.`,
+          },
+          {
+            number: 'Rule 3', name: 'Volume confirms', pass: metrics.rule3_volume_confirms,
+            value: `${compact(metrics.volume)} today vs ${compact(metrics.avg_volume_20)} prior-20 average (${metrics.volume_ratio.toFixed(2)}×).`,
+            explain: 'Passes at 1.50× average volume or higher. Today’s volume is excluded from its baseline.',
+          },
+        ];
+        rulesGrid.innerHTML = rules.map(rule => `
+          <article class="card rule-card">
+            <div class="rule-top"><span class="rule-number">${rule.number}</span><span class="result-badge ${rule.pass ? 'pass' : 'fail'}">${rule.pass ? 'Pass' : 'Fail'}</span></div>
+            <h3 class="rule-name">${rule.name}</h3><p class="rule-value">${rule.value}</p><p class="rule-explainer">${rule.explain}</p>
+          </article>`).join('');
+        const count = [metrics.rule1_resistance_break, metrics.rule2_trend_up, metrics.rule3_volume_confirms].filter(Boolean).length;
+        const outcome = metrics.rating || 'No signal';
+        const description = metrics.scored_call
+          ? 'All three rules passed and this date counted as a scored call in the backtest.'
+          : (metrics.reasons || 'Rule results are shown above for the latest available session.');
+        summary.innerHTML = `<div><div class="summary-label">Combined rules · ${esc(metrics.ticker)} · ${formattedDate(metrics.date)}</div><div class="summary-title">${esc(outcome)}</div><div class="summary-copy">${esc(description)}</div></div><span class="summary-count">${count} of 3 pass</span>`;
+      }
+
+      function selectTicker(ticker) {
+        const rawRows = dashboardData?.series?.[ticker] || [];
+        const rows = rawRows.map(row => ({
+          date: row.Date,
+          close: Number(row.Adj_Close),
+          volume: Number(row.Volume),
+          resistance_20: row.resistance_20 == null ? null : Number(row.resistance_20),
+          sma_50: row.sma_50 == null ? null : Number(row.sma_50),
+          sma_50_lag_10: row.sma_50_lag_10 == null ? null : Number(row.sma_50_lag_10),
+          avg_volume_20: row.avg_volume_20 == null ? null : Number(row.avg_volume_20),
+          volume_ratio: row.volume_ratio == null ? null : Number(row.volume_ratio),
+          eligible: Boolean(row.eligible),
+          rule1_resistance_break: Boolean(row.rule1_resistance_break),
+          rule2_trend_up: Boolean(row.rule2_trend_up),
+          rule3_volume_confirms: Boolean(row.rule3_volume_confirms),
+          scored_call: Boolean(row.scored_call),
+          rating: row.rating,
+          reasons: row.reasons,
+        })).filter(row => Number.isFinite(row.close) && Number.isFinite(row.volume));
+        const latest = rows[rows.length - 1];
+        if (!latest || !latest.eligible || !Number.isFinite(latest.resistance_20) || !Number.isFinite(latest.sma_50) || !Number.isFinite(latest.sma_50_lag_10) || !Number.isFinite(latest.avg_volume_20) || !Number.isFinite(latest.volume_ratio)) {
+          document.getElementById('signal-date').textContent = latest ? formattedDate(latest.date) : 'No recent data';
+          showState('missing', `There isn’t enough valid history for ${ticker} to calculate all three rules. Choose another ticker or refresh the downloaded prices.`);
+          return;
+        }
+        const metrics = { ...latest, ticker };
+        document.getElementById('signal-date').textContent = `Data through ${formattedDate(latest.date)}`;
+        renderChart(rows, metrics, ticker);
+        renderRules(metrics);
+      }
+
+      async function start() {
+        showState('loading');
+        try {
+          const response = await fetch('./data/dashboard_data.json', { cache: 'no-store' });
+          if (!response.ok) throw new Error('Dashboard data file is missing. Run python3 -m src.build_dashboard_data and reload.');
+          dashboardData = await response.json();
+          if (!dashboardData.tickers?.length) throw new Error('No tickers are available in the generated price data.');
+          tickerSelect.replaceChildren(...dashboardData.tickers.map(ticker => new Option(ticker, ticker)));
+          tickerSelect.disabled = false;
+          tickerSelect.value = dashboardData.tickers.includes('JPM') ? 'JPM' : dashboardData.tickers[0];
+          tickerSelect.addEventListener('change', () => selectTicker(tickerSelect.value));
+          dataBadge.textContent = `${dashboardData.source} · ${formattedDate(dashboardData.cutoff_date)}`;
+          selectTicker(tickerSelect.value);
+        } catch (error) {
+          showState('missing', error.message || 'The price data could not be loaded.');
+        }
+      }
+
+      start();
+    })();
+  </script>
+</body>
+</html>
