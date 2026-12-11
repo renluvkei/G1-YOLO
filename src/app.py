@@ -35,12 +35,13 @@ def load_universe() -> pd.DataFrame:
 
 
 @st.cache_data(show_spinner=False)
-def load_prices() -> pd.DataFrame:
+def load_prices(file_path: Path, file_version: tuple[int, int]) -> pd.DataFrame:
     """Load saved daily prices created by the project data pipeline."""
-    if not PRICES_PATH.exists():
+    # file_version is part of Streamlit's cache key; it changes when the CSV is rewritten.
+    if not file_path.exists():
         raise FileNotFoundError
 
-    prices = pd.read_csv(PRICES_PATH)
+    prices = pd.read_csv(file_path)
     required = {"Ticker", "Date", "Adj_Close", "Volume"}
     missing = required - set(prices.columns)
     if missing:
@@ -87,7 +88,9 @@ def main() -> None:
     )
 
     try:
-        prices = load_prices()
+        price_file = PRICES_PATH.stat()
+        file_version = (price_file.st_mtime_ns, price_file.st_size)
+        prices = load_prices(PRICES_PATH, file_version)
     except FileNotFoundError:
         st.warning(
             "No saved price history was found. From the project folder, run "
