@@ -46,8 +46,8 @@ Update this as the project goes, it should match your commit and pull request hi
 
 ## Current checkpoint
 
-- Last completed checkpoint (see `docs/checkpoints.md`):
-- Next step:
+- Last completed checkpoint (see `docs/checkpoints.md`): Official backtest/scorecard (Issue #14, PR #34) and both ratings interfaces (Issue #15, PRs #35 and #36).
+- Next step: Complete the project video (Issue #16), then run submission QA (Issue #17) before submitting.
 
 ## Onboarding status
 
