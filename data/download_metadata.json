@@ -1,0 +1,18 @@
+{
+  "data_source": "Yahoo Finance via yfinance",
+  "captured_at_utc": "2026-12-10T17:53:23.442644+00:00",
+  "requested_start": "2018-01-01",
+  "requested_end_inclusive": "2026-12-11",
+  "universe_file": "data/universe.csv",
+  "tickers_requested": 77,
+  "tickers_with_saved_data": 77,
+  "tickers_missing_or_failed": 0,
+  "price_rows_saved": 170719,
+  "price_file": "data/prices.csv",
+  "missing_file": "data/missing_tickers.csv",
+  "quality_file": "data/data_quality_report.csv",
+  "price_convention": "Open, High, Low and Close are raw Yahoo Finance prices. Adj_Open is derived using the Adj_Close/Close adjustment factor. Adj_Close is Yahoo Finance adjusted close. The frozen strategy must use Adj_Open for trade entry and Adj_Close for closing-price rules.",
+  "adjusted_price_validation": "data_quality_report.csv reports rows missing Adj_Open or Adj_Close in rows_missing_adjusted_prices. Such rows must not be used for adjusted-price strategy calculations.",
+  "backtest_note": "Only rate a date using data available on or before that date. A five-trading-day outcome requires five later valid sessions for that ticker; otherwise count it as pending.",
+  "universe_note": "Current constituent snapshot can introduce survivorship bias in historical backtests."
+}

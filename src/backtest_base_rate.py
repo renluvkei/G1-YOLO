@@ -42,19 +42,20 @@ def simulate_base_rate(prices, eligible_days):
         eligible["eligible"].fillna(False).astype(bool)
     ]
 
+    # Index each ticker once. Re-filtering the full price table for every
+    # eligible stock-day made this calculation quadratic in the dataset size.
+    histories = {
+        ticker: group.reset_index(drop=True)
+        for ticker, group in frame.groupby("Ticker", sort=False)
+    }
+
     outcomes = []
 
     for _, day in eligible.iterrows():
         ticker = day["Ticker"]
         signal_date = day["Date"]
 
-        history = frame.loc[
-            frame["Ticker"] == ticker
-        ].sort_values("Date")
-
-        future = history.loc[
-   history["Date"] > signal_date
-].reset_index(drop=True)
+        history = histories.get(ticker)
         outcome = {
             "Ticker": ticker,
             "signal_date": signal_date,
@@ -66,9 +67,14 @@ def simulate_base_rate(prices, eligible_days):
             "net_return_020": float("nan"),
         }
 
-        if len(future) >= 5:
-            entry = future.iloc[0]["Adj_Open"]
-            exit_price = future.iloc[4]["Adj_Close"]
+        future_pos = (
+            history["Date"].searchsorted(signal_date, side="right")
+            if history is not None
+            else 0
+        )
+        if history is not None and len(history) - future_pos >= 5:
+            entry = history.iloc[future_pos]["Adj_Open"]
+            exit_price = history.iloc[future_pos + 4]["Adj_Close"]
 
             if (
                 pd.notna(entry)
@@ -79,8 +85,8 @@ def simulate_base_rate(prices, eligible_days):
                 gross_return = exit_price / entry - 1
 
                 outcome.update({
-                    "entry_date": future.iloc[0]["Date"],
-                    "exit_date": future.iloc[4]["Date"],
+                    "entry_date": history.iloc[future_pos]["Date"],
+                    "exit_date": history.iloc[future_pos + 4]["Date"],
                     "entry_price": entry,
                     "exit_price": exit_price,
                     "pending": False,

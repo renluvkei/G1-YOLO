@@ -59,10 +59,12 @@ def walk_forward_ratings(prices, rate_signals_fn, start_date=None, end_date=None
 
 
 def fast_walk_forward_ratings(prices, rate_signals_fn, start_date=None, end_date=None):
-    """Optimize walk-forward ratings by calculating each ticker's history once.
+    """Rate each date separately, passing only its historical ticker prefix.
 
-    The signal function still receives historical data only, and only
-    ratings inside the requested date window are returned.
+    The callback is invoked once per output date with rows through that date;
+    it must calculate the selected row from that row and earlier rows only.
+    Centered windows, reverse-time operations, and global future-dependent
+    state violate this causal-callback contract.
     """
     frame = _prepare_prices(prices)
 
@@ -74,31 +76,75 @@ def fast_walk_forward_ratings(prices, rate_signals_fn, start_date=None, end_date
     for ticker, ticker_data in frame.groupby("Ticker", sort=True):
         ticker_data = ticker_data.sort_values("Date", kind="stable")
 
-        # Calculate ratings once using this ticker's chronological history.
-        rated = rate_signals_fn(ticker_data.copy())
-
-        if rated is None or rated.empty:
-            continue
-
-        rated = rated.copy()
-        rated["Date"] = pd.to_datetime(rated["Date"]).dt.normalize()
-
-        # Keep only dates in the official testing window.
+        signal_dates = ticker_data["Date"].drop_duplicates()
         if start is not None:
-            rated = rated.loc[rated["Date"] >= start]
+            signal_dates = signal_dates[signal_dates >= start]
         if end is not None:
-            rated = rated.loc[rated["Date"] <= end]
+            signal_dates = signal_dates[signal_dates <= end]
 
-        if rated.empty:
-            continue
-
-        rated["Ticker"] = ticker
-        results.append(rated)
+        for signal_date in signal_dates:
+            history = ticker_data.loc[ticker_data["Date"] <= signal_date].copy()
+            rated = rate_signals_fn(history)
+            if rated is None or rated.empty:
+                continue
+            row = rated.iloc[-1].to_dict()
+            row["Date"] = signal_date
+            row["Ticker"] = ticker
+            results.append(row)
 
     if not results:
         return pd.DataFrame(columns=["Date", "Ticker", "rating", "scored_call"])
 
-    return pd.concat(results, ignore_index=True).sort_values(
+    return pd.DataFrame(results).sort_values(
+        ["Date", "Ticker"], kind="stable"
+    ).reset_index(drop=True)
+
+
+def causal_signal_window_ratings(
+    prices, rate_signals_fn, start_date=None, end_date=None, progress_fn=None,
+    window_rate_signals_fn=None,
+):
+    """Rate a window from one causal calculation per ticker.
+
+    The callback must return a row-wise causal rating for every input row.
+    Only data through ``end_date`` is supplied, and rolling indicators and
+    cooldown state in the signal callback are calculated in chronological
+    order. This avoids recalculating every historical prefix for each window
+    date while retaining historical-only outputs.
+    """
+    frame = _prepare_prices(prices)
+    start = pd.Timestamp(start_date).normalize() if start_date is not None else None
+    end = pd.Timestamp(end_date).normalize() if end_date is not None else None
+    if end is not None:
+        frame = frame.loc[frame["Date"] <= end]
+
+    results = []
+    groups = frame.groupby("Ticker", sort=True)
+    total = frame["Ticker"].nunique()
+    for position, (ticker, ticker_data) in enumerate(groups, start=1):
+        if window_rate_signals_fn is None:
+            rated = rate_signals_fn(ticker_data.copy())
+        else:
+            rated = window_rate_signals_fn(ticker_data.copy(), start, end)
+        if rated is None or rated.empty:
+            continue
+        rated = rated.copy()
+        rated["Date"] = pd.to_datetime(rated["Date"]).dt.normalize()
+        mask = pd.Series(True, index=rated.index)
+        if start is not None:
+            mask &= rated["Date"] >= start
+        if end is not None:
+            mask &= rated["Date"] <= end
+        rated = rated.loc[mask]
+        if not rated.empty:
+            rated["Ticker"] = ticker
+            results.extend(rated.to_dict("records"))
+        if progress_fn is not None and (position % 10 == 0 or position == total):
+            progress_fn(position, total)
+
+    if not results:
+        return pd.DataFrame(columns=["Date", "Ticker", "rating", "scored_call"])
+    return pd.DataFrame(results).sort_values(
         ["Date", "Ticker"], kind="stable"
     ).reset_index(drop=True)
 

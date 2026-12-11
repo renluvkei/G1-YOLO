@@ -3,6 +3,8 @@ import pytest
 
 from src.backtest_shaira import (
     walk_forward_ratings,
+    fast_walk_forward_ratings,
+    causal_signal_window_ratings,
     simulate_breakout_trades,
     calculate_scorecard,
 )
@@ -61,6 +63,85 @@ def test_walk_forward_uses_only_history_available_on_each_date():
     walk_forward_ratings(prices, fake_signal_calculator)
 
     assert observed_lengths == list(range(1, 9))
+
+
+def test_fast_walk_forward_future_invariance_and_causal_callback_input():
+    prices = sample_prices(8)
+    start = prices.iloc[3]["Date"]
+    end = prices.iloc[5]["Date"]
+    seen_max_dates = []
+
+    def causal_callback(history):
+        latest = history["Date"].max()
+        seen_max_dates.append(latest)
+        assert (history["Date"] <= latest).all()
+        return pd.DataFrame([{"rating": str(history.iloc[-1]["Adj_Close"]),
+                              "scored_call": False}])
+
+    original = fast_walk_forward_ratings(
+        prices, causal_callback, start_date=start, end_date=end
+    )
+    extended = pd.concat([prices, pd.DataFrame({
+        "Date": [pd.Timestamp("2026-02-01")], "Ticker": ["AAA"],
+        "Adj_Open": [999.0], "Adj_Close": [1000.0], "Volume": [9999],
+    })], ignore_index=True)
+    after_append = fast_walk_forward_ratings(
+        extended, causal_callback, start_date=start, end_date=end
+    )
+
+    pd.testing.assert_frame_equal(original, after_append)
+    expected_dates = prices.loc[3:5, "Date"].tolist()
+    assert seen_max_dates == expected_dates + expected_dates
+
+
+def test_causal_window_matches_independent_prefix_reference_for_multiple_tickers():
+    from src.signals import rate_signals, rate_signals_window
+
+    dates = pd.bdate_range("2025-01-02", periods=90)
+    parts = []
+    for ticker, scale in (("AAA", 1.0), ("BBB", 1.7), ("CCC", 0.8)):
+        close = [100 * scale + i * scale * 0.31 + (i % 7) * scale for i in range(90)]
+        parts.append(pd.DataFrame({
+            "Date": dates,
+            "Ticker": ticker,
+            "Adj_Open": [value * 0.995 for value in close],
+            "Adj_Close": close,
+            "Volume": [1000 + (i % 11) * 125 for i in range(90)],
+        }))
+    prices = pd.concat(parts, ignore_index=True)
+    start, end = dates[75], dates[84]
+
+    # Reference: independently rate a fresh causal prefix for every ticker/date.
+    expected = walk_forward_ratings(prices, rate_signals, start, end)
+    actual = causal_signal_window_ratings(
+        prices, rate_signals, start, end,
+        window_rate_signals_fn=rate_signals_window,
+    )
+    with_future = pd.concat([prices, pd.DataFrame({
+        "Date": [dates[-1] + pd.offsets.BDay(1)] * 3,
+        "Ticker": ["AAA", "BBB", "CCC"],
+        "Adj_Open": [9000.0, 8000.0, 7000.0],
+        "Adj_Close": [10000.0, 9000.0, 8000.0],
+        "Volume": [999999] * 3,
+    })], ignore_index=True)
+    after_future = causal_signal_window_ratings(
+        with_future, rate_signals, start, end,
+        window_rate_signals_fn=rate_signals_window,
+    )
+    pd.testing.assert_frame_equal(actual, after_future)
+    pd.testing.assert_frame_equal(
+        actual.reset_index(drop=True),
+        expected.reset_index(drop=True),
+        check_dtype=False,
+        check_exact=False,
+        rtol=1e-12,
+        atol=1e-12,
+    )
+
+    # Also compare downstream output from the same prices and exact ratings.
+    expected_trades = simulate_breakout_trades(prices, expected)
+    actual_trades = simulate_breakout_trades(prices, actual)
+    pd.testing.assert_frame_equal(actual_trades, expected_trades, check_dtype=False)
 
 
 def test_trade_enters_next_session_and_exits_fifth_session():

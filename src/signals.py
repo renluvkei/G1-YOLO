@@ -86,6 +86,17 @@ def _validate_unique_sessions(frame: pd.DataFrame) -> None:
 
 
 def rate_ticker(data: pd.DataFrame) -> pd.DataFrame:
+    return _rate_ticker(data)
+
+
+def rate_ticker_window(
+    data: pd.DataFrame, start_date=None, end_date=None
+) -> pd.DataFrame:
+    """Rate all history causally, returning detailed rows only in a date window."""
+    return _rate_ticker(data, start_date=start_date, end_date=end_date)
+
+
+def _rate_ticker(data: pd.DataFrame, start_date=None, end_date=None) -> pd.DataFrame:
     """Return each session with strategy metrics, rating, and human-readable reasons.
 
     Accepts one ticker's daily data, using an adjusted-close column. Raw
@@ -104,6 +115,12 @@ def rate_ticker(data: pd.DataFrame) -> pd.DataFrame:
     frame = frame.loc[~frame.index.isna()].sort_index(kind="stable").copy()
     if frame.empty:
         return frame
+
+    output_mask = pd.Series(True, index=frame.index)
+    if start_date is not None:
+        output_mask &= frame.index >= pd.Timestamp(start_date).normalize()
+    if end_date is not None:
+        output_mask &= frame.index <= pd.Timestamp(end_date).normalize()
 
     close = _column(frame, ("Adj Close", "adj_close", "Adj_Close"))
     volume = _column(frame, ("Volume", "volume"))
@@ -133,19 +150,27 @@ def rate_ticker(data: pd.DataFrame) -> pd.DataFrame:
     rule2 = eligible & (valid_close > sma) & (sma > sma_lag)
     rule3 = eligible & avg_volume.gt(0) & (valid_volume >= 1.5 * avg_volume)
 
-    cooldown = pd.Series(False, index=frame.index)
-    scored = pd.Series(False, index=frame.index)
-    ratings: list[str] = []
-    reasons: list[str] = []
+    cooldown_values = [False] * len(frame)
+    scored_values = [False] * len(frame)
     active_until = -1
+    candidates = np.flatnonzero((eligible & rule1 & rule2 & rule3).to_numpy())
+    for pos in candidates:
+        if pos > active_until:
+            scored_values[pos] = True
+            active_until = pos + 5
+            cooldown_values[pos : min(len(frame), active_until + 1)] = [True] * min(
+                6, len(frame) - pos
+            )
 
-    for pos, _ in enumerate(frame.index):
+    ratings: list[str] = [""] * len(frame)
+    reasons: list[str] = [""] * len(frame)
+    for pos in np.flatnonzero(output_mask.to_numpy()):
         is_eligible = bool(eligible.iloc[pos])
         is_r1 = bool(rule1.iloc[pos])
         is_r2 = bool(rule2.iloc[pos])
         is_r3 = bool(rule3.iloc[pos])
-        in_cooldown = pos <= active_until
-        cooldown.iloc[pos] = in_cooldown
+        # The accepted breakout session starts cooldown after it is scored.
+        in_cooldown = cooldown_values[pos] and not scored_values[pos]
 
         if not is_eligible:
             rating = "No signal"
@@ -156,9 +181,9 @@ def rate_ticker(data: pd.DataFrame) -> pd.DataFrame:
                 reason = "Rules 1, 2, and 3 pass, but a scored breakout trade is open through t+5; this repeat is not scored."
             else:
                 rating = "Breakout"
-                scored.iloc[pos] = True
+                scored_values[pos] = True
                 active_until = pos + 5
-                cooldown.iloc[pos] = True
+                cooldown_values[pos] = True
                 reason = "Rules 1, 2, and 3 pass; scored breakout call."
         elif is_r1 and (not is_r2 or not is_r3):
             rating = "Watch"
@@ -199,8 +224,8 @@ def rate_ticker(data: pd.DataFrame) -> pd.DataFrame:
                 f" Values: close={valid_close.iloc[pos]:.2f}, "
                 f"resistance={resistance_text}, SMA50={sma_text}, volume={volume_text}."
             )
-        ratings.append(rating)
-        reasons.append(reason)
+        ratings[pos] = rating
+        reasons[pos] = reason
 
     frame["resistance_20"] = resistance
     frame["sma_50"] = sma
@@ -212,12 +237,12 @@ def rate_ticker(data: pd.DataFrame) -> pd.DataFrame:
     frame["rule1_resistance_break"] = rule1.astype(bool)
     frame["rule2_trend_up"] = rule2.astype(bool)
     frame["rule3_volume_confirms"] = rule3.astype(bool)
-    frame["in_cooldown"] = cooldown.astype(bool)
-    frame["scored_call"] = scored.astype(bool)
+    frame["in_cooldown"] = cooldown_values
+    frame["scored_call"] = scored_values
     frame["rating"] = ratings
     frame["reasons"] = reasons
     frame.index.name = data.index.name if isinstance(data, pd.DataFrame) else None
-    return frame
+    return frame.loc[output_mask]
 
 
 def rate_signals(data: pd.DataFrame) -> pd.DataFrame:
@@ -234,4 +259,18 @@ def rate_signals(data: pd.DataFrame) -> pd.DataFrame:
     return pd.concat(rated).sort_values([ticker_column], kind="stable") if rated else rate_ticker(data)
 
 
-__all__ = ["rate_ticker", "rate_signals"]
+def rate_signals_window(data: pd.DataFrame, start_date=None, end_date=None) -> pd.DataFrame:
+    """Windowed variant that retains causal state but formats only requested rows."""
+    if not isinstance(data, pd.DataFrame) or data.empty:
+        return rate_ticker_window(data if isinstance(data, pd.DataFrame) else pd.DataFrame(), start_date, end_date)
+    ticker_column = next((name for name in ("Ticker", "ticker") if name in data.columns), None)
+    if ticker_column is None:
+        return rate_ticker_window(data, start_date, end_date)
+    rated = [
+        rate_ticker_window(group, start_date, end_date)
+        for _, group in data.groupby(ticker_column, sort=False, dropna=False)
+    ]
+    return pd.concat(rated).sort_values([ticker_column], kind="stable") if rated else rate_ticker_window(data, start_date, end_date)
+
+
+__all__ = ["rate_ticker", "rate_signals", "rate_signals_window"]

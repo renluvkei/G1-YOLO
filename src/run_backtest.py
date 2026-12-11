@@ -1,13 +1,13 @@
 """Run the official YOLO strategy backtest and base-rate analysis."""
 
+import argparse
 import json
 from pathlib import Path
-
 import pandas as pd
 
-from src.signals import rate_signals
+from src.signals import rate_signals, rate_signals_window
 from src.backtest_shaira import (
-    fast_walk_forward_ratings,
+    causal_signal_window_ratings,
     simulate_breakout_trades,
     calculate_scorecard,
     buy_and_hold_baseline,
@@ -18,9 +18,20 @@ from src.backtest_base_rate import (
 )
 
 
-def main():
-    # Load the downloaded price data.
-    prices = pd.read_csv("data/prices.csv")
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--prices", default="data/prices.csv",
+        help="input price snapshot CSV (default: data/prices.csv)",
+    )
+    parser.add_argument(
+        "--ratings-output", default="data/backtest_ratings.csv",
+        help="write daily window ratings to this CSV (default: data/backtest_ratings.csv)",
+    )
+    args = parser.parse_args(argv)
+
+    # Load the frozen price snapshot; the runner never downloads data.
+    prices = pd.read_csv(args.prices)
     prices["Date"] = pd.to_datetime(prices["Date"])
 
     # Identify the latest 21 US trading sessions.
@@ -33,12 +44,20 @@ def main():
     print(f"Official test window: {start_date.date()} to {end_date.date()}")
 
     # Generate ratings using only information available on each date.
-    ratings = fast_walk_forward_ratings(
+    ratings = causal_signal_window_ratings(
         prices,
         rate_signals,
         start_date=start_date,
         end_date=end_date,
+        progress_fn=lambda done, total: print(
+            f"Rated {done}/{total} tickers", flush=True
+        ),
+        window_rate_signals_fn=rate_signals_window,
     )
+    ratings_path = Path(args.ratings_output)
+    ratings_path.parent.mkdir(parents=True, exist_ok=True)
+    ratings.to_csv(ratings_path, index=False)
+    print(f"Ratings CSV: {ratings_path}")
 
     # Calculate actual Breakout trade outcomes.
     trades = simulate_breakout_trades(prices, ratings)
