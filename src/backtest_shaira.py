@@ -58,6 +58,96 @@ def walk_forward_ratings(prices, rate_signals_fn, start_date=None, end_date=None
     ).reset_index(drop=True)
 
 
+def fast_walk_forward_ratings(prices, rate_signals_fn, start_date=None, end_date=None):
+    """Rate each date separately, passing only its historical ticker prefix.
+
+    The callback is invoked once per output date with rows through that date;
+    it must calculate the selected row from that row and earlier rows only.
+    Centered windows, reverse-time operations, and global future-dependent
+    state violate this causal-callback contract.
+    """
+    frame = _prepare_prices(prices)
+
+    start = pd.Timestamp(start_date).normalize() if start_date is not None else None
+    end = pd.Timestamp(end_date).normalize() if end_date is not None else None
+
+    results = []
+
+    for ticker, ticker_data in frame.groupby("Ticker", sort=True):
+        ticker_data = ticker_data.sort_values("Date", kind="stable")
+
+        signal_dates = ticker_data["Date"].drop_duplicates()
+        if start is not None:
+            signal_dates = signal_dates[signal_dates >= start]
+        if end is not None:
+            signal_dates = signal_dates[signal_dates <= end]
+
+        for signal_date in signal_dates:
+            history = ticker_data.loc[ticker_data["Date"] <= signal_date].copy()
+            rated = rate_signals_fn(history)
+            if rated is None or rated.empty:
+                continue
+            row = rated.iloc[-1].to_dict()
+            row["Date"] = signal_date
+            row["Ticker"] = ticker
+            results.append(row)
+
+    if not results:
+        return pd.DataFrame(columns=["Date", "Ticker", "rating", "scored_call"])
+
+    return pd.DataFrame(results).sort_values(
+        ["Date", "Ticker"], kind="stable"
+    ).reset_index(drop=True)
+
+
+def causal_signal_window_ratings(
+    prices, rate_signals_fn, start_date=None, end_date=None, progress_fn=None,
+    window_rate_signals_fn=None,
+):
+    """Rate a window from one causal calculation per ticker.
+
+    The callback must return a row-wise causal rating for every input row.
+    Only data through ``end_date`` is supplied, and rolling indicators and
+    cooldown state in the signal callback are calculated in chronological
+    order. This avoids recalculating every historical prefix for each window
+    date while retaining historical-only outputs.
+    """
+    frame = _prepare_prices(prices)
+    start = pd.Timestamp(start_date).normalize() if start_date is not None else None
+    end = pd.Timestamp(end_date).normalize() if end_date is not None else None
+    if end is not None:
+        frame = frame.loc[frame["Date"] <= end]
+
+    results = []
+    groups = frame.groupby("Ticker", sort=True)
+    total = frame["Ticker"].nunique()
+    for position, (ticker, ticker_data) in enumerate(groups, start=1):
+        if window_rate_signals_fn is None:
+            rated = rate_signals_fn(ticker_data.copy())
+        else:
+            rated = window_rate_signals_fn(ticker_data.copy(), start, end)
+        if rated is None or rated.empty:
+            continue
+        rated = rated.copy()
+        rated["Date"] = pd.to_datetime(rated["Date"]).dt.normalize()
+        mask = pd.Series(True, index=rated.index)
+        if start is not None:
+            mask &= rated["Date"] >= start
+        if end is not None:
+            mask &= rated["Date"] <= end
+        rated = rated.loc[mask]
+        if not rated.empty:
+            rated["Ticker"] = ticker
+            results.extend(rated.to_dict("records"))
+        if progress_fn is not None and (position % 10 == 0 or position == total):
+            progress_fn(position, total)
+
+    if not results:
+        return pd.DataFrame(columns=["Date", "Ticker", "rating", "scored_call"])
+    return pd.DataFrame(results).sort_values(
+        ["Date", "Ticker"], kind="stable"
+    ).reset_index(drop=True)
+
 def simulate_breakout_trades(prices, ratings):
     """Enter next session's adjusted open; exit fifth session's adjusted close."""
     frame = _prepare_prices(prices)
@@ -90,8 +180,6 @@ def simulate_breakout_trades(prices, ratings):
             "net_return_020": float("nan"),
         }
 
-        # The first future session is entry (T+1).
-        # The fifth session including entry is future.iloc[4].
         if len(future) >= 1:
             trade["entry_date"] = future.iloc[0]["Date"]
             trade["entry_price"] = future.iloc[0]["Adj_Open"]
