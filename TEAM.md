@@ -7,7 +7,7 @@ This file is the single source of truth for your onboarding answers and current 
 - Team name: Group 1
 - Repository link: https://github.com/renluvkei/G1-YOLO
 - Project name: G1-YOLO
-- Project board: https://github.com/users/renluvkei/projects/2 (public; issue cards not added yet)
+- Project board: https://github.com/users/renluvkei/projects/2 (public; linked to this repo; issues #13-#17 added)
 
 ## Members and roles
 
@@ -16,7 +16,7 @@ This file is the single source of truth for your onboarding answers and current 
 | Kien (`kiensabio11`) | Frontend | |
 | Carlin (`annecarlin`) | Frontend | |
 | Michaela (`michaeladelacruz0803-lab`) | Backend | |
-| Stephen | Backend | |
+| Stephen (`soriastephen17-sys`) | Video/presentation (editing) | |
 | Kellie (`kelliejuinioo-source`) | Data pipeline | |
 | Jaleisha (`jaleishagayya-bot`) | Data pipeline | |
 | Shaira (`shairadatucan`) | Backtesting/analytics | |
@@ -25,7 +25,7 @@ This file is the single source of truth for your onboarding answers and current 
 | Nur (`nurahmad0528-ship-it`) | Video/presentation (recording) | |
 | Al (`acgalario80-byte`) | Video/presentation (editing) | |
 | Keren (`renluvkei`) | PR reviewer/QA | |
-| Gracie (`artozagracie-bot`) | PR reviewer/QA | |
+| Gracie (`artozagracie-bot`) | Backend | |
 
 Update this as the project goes, it should match your commit and pull request history by submission time.
 ## Idea
@@ -46,8 +46,8 @@ Update this as the project goes, it should match your commit and pull request hi
 
 ## Current checkpoint
 
-- Last completed checkpoint (see `docs/checkpoints.md`):
-- Next step:
+- Last completed checkpoint (see `docs/checkpoints.md`): Official backtest/scorecard (Issue #14, PR #34) and both ratings interfaces (Issue #15, PRs #35 and #36).
+- Next step: Complete the project video (Issue #16), then run submission QA (Issue #17) before submitting.
 
 ## Onboarding status
 

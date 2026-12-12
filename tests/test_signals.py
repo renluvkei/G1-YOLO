@@ -1,5 +1,6 @@
 ﻿import numpy as np
 import pandas as pd
+import pytest
 
 from src.signals import rate_signals, rate_ticker
 
@@ -147,6 +148,29 @@ def test_empty_missing_and_zero_volume_inputs_are_safe():
     output = rate_signals(multi)
     assert set(output["Ticker"]) == {"AAA", "BBB"}
     assert {"reasons", "scored_call", "volume_ratio"}.issubset(output.columns)
+
+
+def test_duplicate_rows_for_same_ticker_and_date_raise_a_clear_error():
+    frame = make_history(60).assign(Ticker="AAA")
+    duplicate_date = frame.index[-1].strftime("%Y-%m-%d")
+    frame = pd.concat([frame, frame.iloc[[-1]]])
+
+    with pytest.raises(ValueError, match=rf"AAA on {duplicate_date}"):
+        rate_signals(frame)
+
+
+def test_same_date_for_different_tickers_is_not_a_duplicate():
+    frame = pd.concat(
+        [
+            make_history(60).assign(Ticker="AAA"),
+            make_history(60).assign(Ticker="BBB"),
+        ]
+    )
+
+    rated = rate_signals(frame)
+
+    assert len(rated) == 120
+    assert rated["Ticker"].value_counts().to_dict() == {"AAA": 60, "BBB": 60}
 
 
 def test_lowercase_adjusted_close_and_unsorted_dates_are_supported():
