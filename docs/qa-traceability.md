@@ -1,31 +1,39 @@
 # QA traceability
 
-**Checked:** 2026-12-10
+**Checked:** 2026-12-12
 
-**Purpose:** Connect the frozen strategy and submission requirements to their code, tests, and reported evidence. This is a review aid; it does not change `STRATEGY.md` or approve work that is still in a pull request.
+This page connects the frozen strategy and repository submission requirements to the merged implementation, tests, and reported evidence. It is a review aid; it does not replace the official video review.
 
-Update this page when implementation PRs are reviewed and merged. Keep pending items marked pending until there is evidence in the repository.
+## Strategy and ratings
 
-## Strategy rules
-
-| Frozen requirement | Implementation and test evidence | QA status |
+| Requirement | Implementation and evidence | Status |
 |---|---|---|
-| Rule 1: first close above the highest adjusted close of the prior 20 sessions | Proposed implementation in [`src/signals.py`](../src/signals.py), tests in [`tests/test_signals.py`](../tests/test_signals.py). | **In review:** [PR #20](https://github.com/renluvkei/G1-YOLO/pull/20). Adjusted-close handling needs the requested fix before approval; raw `Close` must not be assumed adjusted. |
-| Rule 2: adjusted close above a rising 50-session SMA | Proposed implementation in `src/signals.py`; numeric strategy example in `tests/test_signals.py`. | **In review:** PR #20. Confirm against the final merged code. |
-| Rule 3: signal-day volume at least 1.5 times the average of the prior 20 sessions | Proposed implementation in `src/signals.py`; tests cover the numeric example, weak volume, and zero average volume. | **In review:** PR #20. Confirm against the final merged code. |
-| Breakout, Watch, and No signal labels, including the 2%-below-resistance Watch condition | Proposed implementation in `src/signals.py`; tests cover weak-volume Watch and the 2% boundary. | **In review:** PR #20. Confirm that reasons and displayed values remain consistent with `STRATEGY.md`. |
-| One scored call per ticker through the five-session exit; repeated valid signals are labeled but not scored | Proposed implementation and cooldown boundary test in `src/signals.py` and `tests/test_signals.py`. | **In review:** PR #20. Confirm the open window covers the signal session through t+5 and permits a new call at t+6. |
-| Ratings show passed/failed rules and relevant values; insufficient or invalid data cannot create a scored call | Proposed implementation and eligibility/reason tests in `src/signals.py` and `tests/test_signals.py`. | **In review:** PR #20. Confirm the final code requires the adjusted-price input specified by the frozen strategy. |
+| First adjusted close above the highest adjusted close in the previous 20 sessions | `src/signals.py`; first-crossing and prior-window cases in `tests/test_signals.py`; [PR #20](https://github.com/renluvkei/G1-YOLO/pull/20). | **Merged and tested.** The signal day is excluded from resistance. |
+| Adjusted close above a rising 50-session SMA | `src/signals.py` and `tests/test_signals.py`; frozen rule in `STRATEGY.md`; [PR #20](https://github.com/renluvkei/G1-YOLO/pull/20). | **Merged and tested.** The SMA is compared with its value 10 sessions earlier. |
+| Signal-day volume at least 1.5 times the prior 20-session average | `src/signals.py` and `tests/test_signals.py`; frozen rule in `STRATEGY.md`; [PR #20](https://github.com/renluvkei/G1-YOLO/pull/20). | **Merged and tested.** Signal-day volume is excluded from its average. |
+| Breakout, Watch, and No signal ratings, the 2%-below-resistance Watch condition, and a five-session cooldown | `src/signals.py`; boundary, rating, cooldown, and reason tests in `tests/test_signals.py`; [PR #20](https://github.com/renluvkei/G1-YOLO/pull/20). | **Merged and tested.** Only Breakout calls are scored. |
+| Invalid or insufficient inputs cannot produce a scored call; rating reasons explain rule outcomes | `src/signals.py` and `tests/test_signals.py`; Streamlit and chart-dashboard displays; [PRs #20](https://github.com/renluvkei/G1-YOLO/pull/20), [#35](https://github.com/renluvkei/G1-YOLO/pull/35), and [#44](https://github.com/renluvkei/G1-YOLO/pull/44). | **Merged and tested.** |
 
-## Backtest, data, and interface
+## Data, backtest, and results
 
-| Requirement | Evidence to check | QA status |
+| Requirement | Implementation and evidence | Status |
 |---|---|---|
-| Use the frozen 77-stock universe and document its source and capture date | [`data/universe.csv`](../data/universe.csv) and [`data/UNIVERSE_SOURCES.md`](../data/UNIVERSE_SOURCES.md), added in [PR #5](https://github.com/renluvkei/G1-YOLO/pull/5). | **Merged.** When reviewing results, check that the backtest uses this saved list and discloses survivorship bias. |
-| Use trading sessions, the official 21-session signal window, next-session adjusted-open entry, fifth-session adjusted-close exit, pending outcomes, and no look-ahead | [`STRATEGY.md`](../STRATEGY.md), [`docs/backtesting.md`](backtesting.md), and the eventual backtest implementation. | **Pending:** [Issue #14](https://github.com/renluvkei/G1-YOLO/issues/14). Check the implementation and its tests when submitted. |
-| Report exact dates, eligible stock-days, scored and pending calls, win rate and average net return at both costs, base rate, and buy-and-hold comparison | [`RESULTS.md`](../RESULTS.md) and the eventual backtest output. | **Pending:** Issue #14; `RESULTS.md` is still a template. Do not fill it with estimates. |
-| Show the ratings, rule reasons, relevant data, and educational disclaimer in a usable interface | The eventual app and its user-facing disclaimer. The repository README already contains the project disclaimer. | **Pending:** [Issue #15](https://github.com/renluvkei/G1-YOLO/issues/15). Check the actual app after the frontend PR is submitted. |
+| Free US-stock data and a frozen, documented 77-stock universe | Yahoo Finance through `yfinance`; `data/universe.csv`, `data/UNIVERSE_SOURCES.md`, saved price snapshot and checksums; [PRs #5](https://github.com/renluvkei/G1-YOLO/pull/5) and [#34](https://github.com/renluvkei/G1-YOLO/pull/34). | **Complete.** Current-constituent survivorship bias is disclosed. |
+| Honest test using trading sessions, past-only inputs, and frozen rules | `src/run_backtest.py`, `src/backtest_shaira.py`, and the future-data invariance tests; strategy frozen before the official run in `STRATEGY.md`; [PRs #4](https://github.com/renluvkei/G1-YOLO/pull/4), [#23](https://github.com/renluvkei/G1-YOLO/pull/23), and [#34](https://github.com/renluvkei/G1-YOLO/pull/34). | **Merged and tested.** The official signal window is 21 US sessions, November 11–December 10, 2026. |
+| Next-session adjusted-open entry, fifth-session adjusted-close exit, costs, and pending outcomes | `STRATEGY.md`, `src/run_backtest.py`, `src/backtest_base_rate.py`, and `tests/test_run_backtest.py`; [PR #34](https://github.com/renluvkei/G1-YOLO/pull/34). | **Merged and tested.** Incomplete outcomes are marked pending and excluded from performance metrics. |
+| Scorecard includes dates, sample size, win rate, average return, base rate, and buy-and-hold comparison | `RESULTS.md` and `data/backtest_ratings.csv`; [PR #34](https://github.com/renluvkei/G1-YOLO/pull/34). | **Complete.** There were 3 Breakout calls, 2 completed and 1 pending; the two-call sample limitation is stated. |
 
-## Review routine
+The 77-stock equal-weight baseline is reported as **November 10–December 10, 2026**, while the signal window is **November 11–December 10, 2026**. The baseline starts one session earlier; those dates are now made explicit in the README and scorecard.
 
-For each implementation PR, compare its behavior with [`STRATEGY.md`](../STRATEGY.md), check the relevant tests and CI, verify that the description matches the diff, and look for secrets or look-ahead leakage. If behavior changes, check that its documentation changes too. Before submission, use [`docs/submission-checklist.md`](submission-checklist.md) and both repository and video rubrics.
+## Application and repository checks
+
+| Requirement | Evidence | Status |
+|---|---|---|
+| Usable interface showing stock selection, ratings, charts, rule checks, and reasons | `src/app.py` and `dashboard.html`; [PR #35](https://github.com/renluvkei/G1-YOLO/pull/35), [#36](https://github.com/renluvkei/G1-YOLO/pull/36), [#42](https://github.com/renluvkei/G1-YOLO/pull/42), [#43](https://github.com/renluvkei/G1-YOLO/pull/43), and [#44](https://github.com/renluvkei/G1-YOLO/pull/44). | **Complete.** The Streamlit app and dashboard use saved data. |
+| Educational disclaimer visible in README and app | `README.md` and `src/app.py`; [PR #36](https://github.com/renluvkei/G1-YOLO/pull/36). | **Complete.** |
+| Project test suite passes | `py -m pytest tests/ -q` run against `main` on 2026-12-12. | **30 passed.** Latest UI PR #44 also reports passing CI. |
+| Contribution record agrees with merged work | `ROLES.md` and merged pull request history. | **Updated through PR #44.** |
+| Branch protection requires review and blocks direct pushes | `TEAM.md` records that it was enabled; branch-protection details could not be read by the connected GitHub account. | **Requires confirmation by a repository owner/admin in GitHub Settings.** |
+| No `.env` file committed | Tracked-file listing for the current `main` tree. | **No tracked `.env` file found.** |
+
+Video requirements are not assessed on this page; the video remains tracked separately in Issue #16. Before submission, confirm branch protection as noted above and review the finished video against `docs/rubric-video.md` and `docs/video-guide.md`.
