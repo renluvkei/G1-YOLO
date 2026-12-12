@@ -88,12 +88,13 @@ def market_rating_counts(
     counts = {"Breakout": 0, "Watch": 0, "No Signal": 0}
     evaluated = 0
     skipped = 0
+    grouped_histories = prices.groupby("Ticker", sort=False)
 
     for symbol in ticker_symbols:
-        history = prices.loc[prices["Ticker"] == symbol]
-        if history.empty:
+        if symbol not in grouped_histories.indices:
             skipped += 1
             continue
+        history = grouped_histories.get_group(symbol)
         latest_date = pd.to_datetime(history["Date"], errors="coerce").max()
         if pd.isna(latest_date):
             skipped += 1
@@ -404,7 +405,7 @@ def main() -> None:
                 2,
                 "Trend confirmation",
                 bool(result["rule2_trend_up"]),
-                f"Close ${close_value} vs. 50-day SMA ${sma_value}; SMA t−10 was ${sma_lag_value}.",
+                f"Adjusted close must be above the 50-day SMA ${sma_value}, and the SMA must be rising vs. its value 10 sessions earlier (${sma_lag_value}).",
             ),
             _rule_card(
                 3,
