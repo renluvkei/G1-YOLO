@@ -179,6 +179,25 @@ def main() -> None:
         st.metric("Latest adjusted close", f"${adjusted_close:,.2f}")
     st.caption(f"Rating date: {rating_date:%d %b %Y} - Latest saved market session")
 
+    chart_prices = ticker_prices.loc[:, ["Date", "Adj_Close"]].copy()
+    chart_prices["Date"] = pd.to_datetime(chart_prices["Date"], errors="coerce")
+    chart_prices["Adj_Close"] = pd.to_numeric(
+        chart_prices["Adj_Close"], errors="coerce"
+    )
+    chart_prices = (
+        chart_prices.dropna(subset=["Date", "Adj_Close"])
+        .sort_values("Date")
+        .drop_duplicates("Date", keep="last")
+        .set_index("Date")
+    )
+
+    st.subheader("Adjusted close history")
+    st.caption("Daily prices from the saved data, shown for historical context.")
+    if chart_prices.empty:
+        st.info("There are no valid adjusted-close values to plot for this stock.")
+    else:
+        st.line_chart(chart_prices[["Adj_Close"]])
+
     st.caption("Ratings follow the project's frozen YOLO strategy and use saved data only.")
 
 
