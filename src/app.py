@@ -64,6 +64,52 @@ def show_rating(rating: str) -> None:
 def main() -> None:
     st.set_page_config(page_title="YOLO Stock Ratings", layout="centered")
 
+    st.markdown(
+        """
+        <style>
+        .stApp {
+            background:
+                radial-gradient(ellipse at 12% 0%, rgba(41, 98, 255, 0.12), transparent 36%),
+                var(--background-color);
+        }
+        [data-testid="stMainBlockContainer"] {
+            padding-top: 2.75rem;
+            padding-bottom: 3rem;
+        }
+        h1 {
+            letter-spacing: -0.035em;
+            font-weight: 750;
+        }
+        h2 {
+            letter-spacing: -0.02em;
+        }
+        [data-testid="stSelectbox"] label,
+        [data-testid="stMetricLabel"] {
+            font-weight: 600;
+        }
+        [data-testid="stSelectbox"] [role="combobox"] {
+            border-radius: 0.75rem;
+        }
+        [data-testid="stAlert"] {
+            border: 1px solid rgba(128, 128, 128, 0.2);
+            border-radius: 0.85rem;
+        }
+        [data-testid="stMetric"] {
+            padding: 1rem 1.15rem;
+            border: 1px solid rgba(128, 128, 128, 0.22);
+            border-radius: 0.85rem;
+            background: rgba(128, 128, 128, 0.06);
+        }
+        [data-testid="stMetricValue"] {
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    st.caption("FIN1209 · MARKET SIGNALS")
     st.title("YOLO Breakout Quality Rater")
     st.info("Educational project only. This is not financial advice.")
     st.caption("Choose a tracked Financials stock to view its latest saved rating.")
