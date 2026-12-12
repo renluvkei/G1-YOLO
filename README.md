@@ -1,5 +1,7 @@
 # YOLO: You Only Long Once
 
+![YOLO: You Only Long Once, FIN1209 Group 1](docs/yolo-banner.jpg)
+
 ### A FIN1209 project for rating and testing stock breakouts
 
 [![CI](https://github.com/renluvkei/G1-YOLO/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/renluvkei/G1-YOLO/actions/workflows/ci.yml)
