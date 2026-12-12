@@ -4,6 +4,8 @@
 
 ### A FIN1209 project for rating and testing stock breakouts
 
+**Live Streamlit app:** [Open YOLO Stock Ratings](https://renluvkei-g1-yolo-srcapp-bc2nwi.streamlit.app/)
+
 [![CI](https://github.com/renluvkei/G1-YOLO/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/renluvkei/G1-YOLO/actions/workflows/ci.yml)
 
 YOLO checks whether a stock has broken above recent resistance with support from its longer trend and trading volume. It rates 77 S&P 500 Financials stocks, shows the latest saved ratings in two interfaces, and compares the frozen rules against historical market data.
@@ -62,6 +64,62 @@ The repository includes a saved price snapshot, so you can open the Streamlit ap
 py -m pip install -r requirements.txt
 py -m streamlit run src/app.py
 ```
+
+`src/app.py` is the Streamlit entry point. It reads `data/universe.csv` and `data/prices.csv` using paths relative to the checked-out project, so the app does not depend on files elsewhere on the computer. The saved price snapshot is included in Git; refreshing it is optional.
+
+### Run in a clean environment
+
+The following Windows PowerShell commands create an isolated environment and install the app and data-pipeline dependencies:
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python -m streamlit run src/app.py
+```
+
+On macOS or Linux, use:
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python -m streamlit run src/app.py
+```
+
+## Deploy on Streamlit Community Cloud
+
+The repository root contains `.streamlit/config.toml`; deploy with **Main file path** set to `src/app.py`. The app uses the committed CSV snapshot and does not currently require API keys or Streamlit secrets. Keep any future `.streamlit/secrets.toml` file out of Git; it is ignored by `.gitignore` and can be added to the app's **Settings → Secrets** in Community Cloud when a feature actually requires a secret.
+
+The application is already present on the repository's `main` branch. For future code changes, push a feature branch and open a pull request targeting `main`.
+
+### Deploy from another computer
+
+Install Git and Python 3.11 on the other computer, then clone the main branch and launch the app locally to confirm setup:
+
+```powershell
+git clone --branch main https://github.com/renluvkei/G1-YOLO.git
+cd G1-YOLO
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python -m streamlit run src/app.py
+```
+
+For macOS or Linux, replace the environment setup and launch commands with:
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python -m streamlit run src/app.py
+```
+
+Then sign in to [share.streamlit.io](https://share.streamlit.io/) with an account that can access the GitHub repository, select **Create app**, choose `renluvkei/G1-YOLO`, branch `main`, and file path `src/app.py`, then deploy. No local GitHub account configuration from the original computer is needed; the second computer and Streamlit account need their own GitHub access.
 
 Streamlit prints a local URL in the terminal (usually <http://localhost:8501>). Open it in your browser to view the saved stock ratings, rule checks, and explanations. Keep the terminal window open while using the app; press `Ctrl+C` there to stop it.
 

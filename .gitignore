@@ -2,10 +2,24 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
 # Virtual environment
 .venv/
+venv/
 
-# Environment variables
+# Local environment and credentials
 .env
+.env.*
+.streamlit/secrets.toml
+*.pem
+*.key
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Generated dashboard data
 data/dashboard_data.json
