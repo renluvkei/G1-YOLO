@@ -41,16 +41,29 @@ The official test covers **November 11–December 10, 2026**, using 77 tickers a
 
 This is a very small number of completed calls, so it cannot establish how the strategy may perform over time. The full scorecard, base rate, assumptions, and limitations are in [RESULTS.md](RESULTS.md).
 
-## Try the app
+## Install and run the app
 
-The repository includes a saved price snapshot, so you can open the Streamlit app without first downloading new data. From the repository root in PowerShell:
+### 1. Get the project
+
+Install Python 3.11 (the version used by the project CI) and Git. In PowerShell, clone the repository and move into its folder:
+
+```powershell
+git clone https://github.com/renluvkei/G1-YOLO.git
+cd G1-YOLO
+```
+
+You can also use **Code → Download ZIP** on GitHub and open PowerShell in the extracted `G1-YOLO` folder.
+
+### 2. Install dependencies and launch the app
+
+The repository includes a saved price snapshot, so you can open the Streamlit app without downloading fresh data first. Run these commands from the project root:
 
 ```powershell
 py -m pip install -r requirements.txt
 py -m streamlit run src/app.py
 ```
 
-Then open the local address printed by Streamlit (usually <http://localhost:8501>). Choose a tracked stock to see its latest saved rating, the rules that passed or failed, and an explanation.
+Streamlit prints a local URL in the terminal (usually <http://localhost:8501>). Open it in your browser to view the saved stock ratings, rule checks, and explanations. Keep the terminal window open while using the app; press `Ctrl+C` there to stop it.
 
 ### Open the chart dashboard
 
