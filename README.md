@@ -121,7 +121,7 @@ python -m streamlit run src/app.py
 
 Then sign in to [share.streamlit.io](https://share.streamlit.io/) with an account that can access the GitHub repository, select **Create app**, choose `renluvkei/G1-YOLO`, branch `main`, and file path `src/app.py`, then deploy. No local GitHub account configuration from the original computer is needed; the second computer and Streamlit account need their own GitHub access.
 
-Streamlit prints a local URL in the terminal (usually <http://localhost:8501>). Open it in your browser to view the saved stock ratings, rule checks, and explanations. Keep the terminal window open while using the app; press `Ctrl+C` there to stop it.
+When the app is running locally, Streamlit prints a local address (usually `http://localhost:8501`). Open it on the same computer while the terminal is still running. This address is only for local use; to open the hosted app, use the **Live Streamlit app** link near the top of this README. Keep the terminal window open while using a local app; press `Ctrl+C` there to stop it.
 
 ### Open the chart dashboard
 
