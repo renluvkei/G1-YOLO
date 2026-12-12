@@ -37,7 +37,7 @@ The official test covers **November 11–December 10, 2026**, using 77 tickers a
 | --- | ---: |
 | Breakout calls | 3 total: 2 completed, 1 pending |
 | Win rate | 50% (1 win from only 2 completed calls, after the assumed 0.10% cost) |
-| Equal-weight buy-and-hold baseline | -6.63% over the same period |
+| Equal-weight buy-and-hold baseline | -6.63% (November 10–December 10, 2026; 77 stocks; 0.10% transaction cost) |
 
 This is a very small number of completed calls, so it cannot establish how the strategy may perform over time. The full scorecard, base rate, assumptions, and limitations are in [RESULTS.md](RESULTS.md).
 
